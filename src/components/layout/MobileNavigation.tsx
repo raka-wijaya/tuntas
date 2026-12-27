@@ -24,7 +24,7 @@ interface MobileNavigationProps {
   categories: TaskCategory[];
   selectedCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
-  onAddCategory: (name: string) => { ok: boolean; error?: string };
+  onAddCategory: (name: string) => Promise<{ ok: boolean; error?: string }>;
   theme: ThemeMode;
   onToggleTheme: () => void;
 }

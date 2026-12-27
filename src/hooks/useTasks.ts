@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { CATEGORY_COLOR_PALETTE } from "../lib/storage";
 import {
-  CATEGORY_COLOR_PALETTE,
-  loadCategories,
-  loadTasks,
-  saveCategories,
-  saveTasks,
-} from "../lib/storage";
+  createCategoryRecord,
+  createTaskRecord,
+  deleteTaskRecord,
+  fetchAllData,
+  updateTaskRecord,
+} from "../lib/task-repository";
 import {
   filterAndSortTasks,
   generateId,
@@ -58,14 +59,13 @@ export function useTasks() {
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
-  const reloadData = useCallback(() => {
+  const reloadData = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const loadedTasks = loadTasks();
-      const loadedCategories = loadCategories();
-      setTasks(loadedTasks);
-      setCategories(loadedCategories);
+      const data = await fetchAllData();
+      setTasks(data.tasks);
+      setCategories(data.categories);
     } catch (err) {
       setLoadError(
         err instanceof Error
@@ -78,7 +78,7 @@ export function useTasks() {
   }, []);
 
   useEffect(() => {
-    reloadData();
+    void reloadData();
   }, [reloadData]);
 
   const addTask = useCallback(
@@ -98,7 +98,7 @@ export function useTasks() {
 
       const nextTasks = [newTask, ...tasks];
       try {
-        saveTasks(nextTasks);
+        await createTaskRecord(newTask, nextTasks);
         setTasks(nextTasks);
         showFeedback("success", "Tugas berhasil ditambahkan.");
         return true;
@@ -121,22 +121,22 @@ export function useTasks() {
         return false;
       }
 
+      const updatedTask: Task = {
+        ...existing,
+        title: data.title.trim(),
+        description: data.description.trim(),
+        categoryId: data.categoryId,
+        priority: data.priority,
+        dueDate: data.dueDate || null,
+        updatedAt: new Date().toISOString(),
+      };
+
       const nextTasks = tasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              title: data.title.trim(),
-              description: data.description.trim(),
-              categoryId: data.categoryId,
-              priority: data.priority,
-              dueDate: data.dueDate || null,
-              updatedAt: new Date().toISOString(),
-            }
-          : task
+        task.id === taskId ? updatedTask : task
       );
 
       try {
-        saveTasks(nextTasks);
+        await updateTaskRecord(updatedTask, nextTasks);
         setTasks(nextTasks);
         showFeedback("success", "Perubahan tugas tersimpan.");
         return true;
@@ -152,23 +152,23 @@ export function useTasks() {
   );
 
   const toggleTaskCompleted = useCallback(
-    (taskId: string) => {
+    async (taskId: string) => {
       const target = tasks.find((t) => t.id === taskId);
       if (!target) return;
 
       const nextCompleted = !target.completed;
+      const updatedTask: Task = {
+        ...target,
+        completed: nextCompleted,
+        updatedAt: new Date().toISOString(),
+      };
+
       const nextTasks = tasks.map((task) =>
-        task.id === taskId
-          ? {
-              ...task,
-              completed: nextCompleted,
-              updatedAt: new Date().toISOString(),
-            }
-          : task
+        task.id === taskId ? updatedTask : task
       );
 
       try {
-        saveTasks(nextTasks);
+        await updateTaskRecord(updatedTask, nextTasks);
         setTasks(nextTasks);
         showFeedback(
           "success",
@@ -193,7 +193,7 @@ export function useTasks() {
 
       const nextTasks = tasks.filter((task) => task.id !== taskId);
       try {
-        saveTasks(nextTasks);
+        await deleteTaskRecord(taskId, nextTasks);
         setTasks(nextTasks);
         showFeedback("success", `Tugas "${target.title}" telah dihapus.`);
         return true;
@@ -209,7 +209,9 @@ export function useTasks() {
   );
 
   const addCategory = useCallback(
-    (name: string): { ok: boolean; error?: string; category?: TaskCategory } => {
+    async (
+      name: string
+    ): Promise<{ ok: boolean; error?: string; category?: TaskCategory }> => {
       const trimmed = name.trim();
       if (!trimmed) {
         return { ok: false, error: "Nama kategori tidak boleh kosong." };
@@ -233,7 +235,7 @@ export function useTasks() {
       };
       const nextCategories = [...categories, newCategory];
       try {
-        saveCategories(nextCategories);
+        await createCategoryRecord(newCategory, nextCategories);
         setCategories(nextCategories);
         showFeedback("success", `Kategori "${trimmed}" ditambahkan.`);
         return { ok: true, category: newCategory };

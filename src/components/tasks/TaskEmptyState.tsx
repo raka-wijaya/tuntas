@@ -14,7 +14,7 @@ export function TaskEmptyState({
 }: TaskEmptyStateProps) {
   if (variant === "not-found") {
     return (
-      <div className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-card px-6 py-12 text-center">
+      <div className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-card px-6 py-9 text-center">
         <SearchX
           className="h-9 w-9 text-muted-foreground/70 stroke-[1.5]"
           aria-hidden="true"
@@ -37,7 +37,7 @@ export function TaskEmptyState({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-card px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[var(--radius)] border border-dashed border-border bg-card px-6 py-9 text-center">
       <ClipboardList
         className="h-9 w-9 text-muted-foreground/70 stroke-[1.5]"
         aria-hidden="true"
@@ -46,9 +46,9 @@ export function TaskEmptyState({
         Belum ada tugas
       </h2>
       <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-        Belum ada tugas. Tambahkan tugas pertamamu.
+        Tambahkan tugas pertamamu lewat kolom tambah cepat di atas atau tombol di bawah.
       </p>
-      <Button variant="primary" onClick={onAddTask} className="mt-4">
+      <Button variant="secondary" onClick={onAddTask} className="mt-4">
         Tambah tugas
       </Button>
     </div>

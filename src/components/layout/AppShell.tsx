@@ -15,8 +15,8 @@ export function AppShell({ sidebar, mobileNav, children }: AppShellProps) {
 
       <div className="flex-1 min-w-0 flex flex-col">
         {mobileNav}
-        <main className="flex-1 px-4 py-5 pb-24 md:px-8 md:py-7 md:pb-10">
-          <div className="mx-auto w-full max-w-[820px] space-y-5">{children}</div>
+        <main className="flex-1 px-4 py-5 pb-24 md:px-8 md:py-6 md:pb-10">
+          <div className="w-full max-w-[1120px] space-y-5">{children}</div>
         </main>
       </div>
     </div>

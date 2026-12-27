@@ -19,7 +19,7 @@ interface SidebarProps {
   categories: TaskCategory[];
   selectedCategoryId: string | null;
   onSelectCategory: (categoryId: string | null) => void;
-  onAddCategory: (name: string) => { ok: boolean; error?: string };
+  onAddCategory: (name: string) => Promise<{ ok: boolean; error?: string }>;
   onNavigate?: () => void;
 }
 
@@ -48,9 +48,14 @@ export function Sidebar({
   const [newCategoryName, setNewCategoryName] = useState("");
   const [categoryError, setCategoryError] = useState<string | null>(null);
 
-  const handleCategorySubmit = (e: FormEvent) => {
+  const [isSavingCategory, setIsSavingCategory] = useState(false);
+
+  const handleCategorySubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const result = onAddCategory(newCategoryName);
+    if (isSavingCategory) return;
+    setIsSavingCategory(true);
+    const result = await onAddCategory(newCategoryName);
+    setIsSavingCategory(false);
     if (!result.ok) {
       setCategoryError(result.error ?? "Gagal menambah kategori.");
       return;
@@ -147,8 +152,14 @@ export function Sidebar({
                 className="h-8 text-xs"
                 autoFocus
               />
-              <Button type="submit" variant="secondary" size="sm" className="h-8 px-2.5 text-xs shrink-0">
-                Tambah
+              <Button
+                type="submit"
+                variant="secondary"
+                size="sm"
+                disabled={isSavingCategory}
+                className="h-8 px-2.5 text-xs shrink-0"
+              >
+                {isSavingCategory ? "..." : "Tambah"}
               </Button>
             </div>
             {categoryError && (
